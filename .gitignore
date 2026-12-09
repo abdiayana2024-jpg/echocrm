@@ -1,0 +1,27 @@
+# Python / Backend
+backend/.venv/
+__pycache__/
+*.py[cod]
+*.db
+.env
+.pytest_cache/
+
+# Node / Expo Mobile
+mobile/node_modules/
+mobile/.expo/
+mobile/dist/
+mobile/web-build/
+mobile/android/
+mobile/ios/
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.orig.*
+
+# OS / Editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

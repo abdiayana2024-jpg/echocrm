@@ -1,0 +1,18 @@
+services:
+  echocrm-api:
+    build:
+      context: ./backend
+    ports:
+      - "8000:8000"
+    environment:
+      - APP_ENV=production
+      - JWT_SECRET=${JWT_SECRET:-change-this-secret-in-production}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - OPENAI_MODEL=${OPENAI_MODEL:-gpt-4o-mini}
+      - DATABASE_PATH=/data/echocrm.db
+    volumes:
+      - echocrm_data:/data
+    restart: unless-stopped
+
+volumes:
+  echocrm_data:
