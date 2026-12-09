@@ -57,20 +57,34 @@ jobs:
   eas-ios-and-android:
     name: Expo EAS Cloud Build (iOS .ipa & Android .aab/.apk)
     runs-on: ubuntu-latest
-    if: ${{ secrets.EXPO_TOKEN != '' }}
     defaults:
       run:
         working-directory: mobile
     steps:
       - uses: actions/checkout@v4
+      - name: Check EXPO_TOKEN
+        id: check_expo
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          if [ -n "$EXPO_TOKEN" ]; then
+            echo "configured=true" >> $GITHUB_OUTPUT
+          else
+            echo "configured=false" >> $GITHUB_OUTPUT
+            echo "EXPO_TOKEN secret not set yet — skipping EAS cloud build (Android APK still builds in the parallel job)."
+          fi
       - uses: actions/setup-node@v4
+        if: steps.check_expo.outputs.configured == 'true'
         with:
           node-version: '20'
       - uses: expo/expo-github-action@v8
+        if: steps.check_expo.outputs.configured == 'true'
         with:
           eas-version: latest
           token: ${{ secrets.EXPO_TOKEN }}
       - name: Install dependencies
+        if: steps.check_expo.outputs.configured == 'true'
         run: npm install
       - name: Trigger EAS Build for iOS & Android
+        if: steps.check_expo.outputs.configured == 'true'
         run: eas build --platform ${{ inputs.platform || 'all' }} --profile ${{ inputs.profile || 'preview' }} --non-interactive --no-wait
